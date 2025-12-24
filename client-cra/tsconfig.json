@@ -1,0 +1,52 @@
+{
+  "compilerOptions": {
+    "target": "es5",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "module": "esnext",
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "baseUrl": "./src",
+    "downlevelIteration": true,
+    "paths": {
+      "@hoc/*": ["hoc/*"],
+      "@app/*": ["app/*"],
+      "@components/*": ["components/*"],
+      "@constants/*": ["constants/*"],
+      "@features/*": ["features/*"],
+      "@helpers/*": ["helpers/*"],
+      "@hooks/*": ["hooks/*"],
+      "@middlewares/*": ["middlewares/*"],
+      "@pages/*": ["pages/*"],
+      "@styles/*": ["styles/*"],
+      "@types/*": ["types/*"],
+      "@utility/*": ["utility/*"],
+      "@libs/*": ["libs/*"],
+      "@mock/*": ["mock/*"],
+      "@router/*": ["router/*"],
+      "@assets/*": ["assets/*"],
+      "@loaders/*": ["loaders/*"],
+      "@data/*": ["data/*"],
+      "@axios": ["_axios"]
+    }
+  },
+  "include": [
+    // "src"
+    "src/index.tsx",
+    "src/@types",
+    "src/assets/*",
+    "src/loaders",
+    "src/constants",
+    "src/data/*"
+  ],
+  "exclude": ["node_modules"]
+}

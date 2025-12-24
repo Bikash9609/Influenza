@@ -1,0 +1,213 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//**********************
+//         Enums
+//*************************
+enum ActionTypes {
+  SEGMENT_LIKE
+  SEGMENT_DISLIKE
+
+  STORY_LIKE
+  STORY_DISLIKE
+
+  COMMENT_LIKE
+  COMMENT_DISLIKE
+}
+
+//**********************
+//         Models
+//*************************
+
+model User {
+  id            Int     @id @default(autoincrement())
+  email         String  @unique @db.VarChar(255)
+  password      String // You should hash and salt the password before storing it
+  firstName     String  @db.VarChar(255)
+  lastName      String  @db.VarChar(255)
+  googleId      String? @unique
+  facebookId    String? @unique
+  phoneNumber   String? @unique
+  profilePicUrl String? @db.Text
+  emailVerified Boolean @default(false)
+
+  ResetPasswordToken     ResetPasswordToken[]
+  EmailVerificationToken EmailVerificationToken[]
+  OTP                    OTP[]
+  Comment                Comment[]
+  Story                  Story[]
+  Segment                Segment[]
+  UserAction             UserAction[]
+  SegmentPoll            SegmentPoll[]
+  Image                  Image[]
+}
+
+// Stores OTP for userid
+model OTP {
+  id        Int      @id @default(autoincrement())
+  code      String // OTP code
+  isValid   Boolean  @default(false) // Validity status (true if valid, false if expired)
+  expiresAt DateTime // Expiration time of the OTP
+  userId    Int // User ID associated with the OTP
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+// Stores reset password token
+model ResetPasswordToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+// Email verification Model
+model EmailVerificationToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Story {
+  id          Int      @id @default(autoincrement())
+  title       String   @unique @db.VarChar(255)
+  description String
+  authorId    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  author User @relation(fields: [authorId], references: [id])
+
+  Comment  Comment[]
+  Segment  Segment[]
+  StoryTag StoryTag[]
+}
+
+model Segment {
+  id        Int      @id @default(autoincrement())
+  content   String   @db.Text
+  authorId  Int
+  storyId   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  story  Story @relation(fields: [storyId], references: [id])
+  author User  @relation(fields: [authorId], references: [id])
+
+  Comment     Comment[]
+  SegmentPoll SegmentPoll[]
+  SegmentTag  SegmentTag[]
+}
+
+// User Comments
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String   @db.Text
+  level     Int      @default(0) @db.Integer
+  userId    Int
+  storyId   Int
+  segmentId Int?
+  parentId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id])
+  story   Story    @relation(fields: [storyId], references: [id])
+  segment Segment? @relation(fields: [segmentId], references: [id])
+  parent  Comment? @relation("ChildComments", fields: [parentId], references: [id])
+
+  children Comment[] @relation("ChildComments")
+}
+
+// User Actions like likes, dislikes for various typs (segment story etc..)
+model UserAction {
+  id        Int         @id @default(autoincrement())
+  action    ActionTypes
+  userId    Int
+  targetId  Int
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model SegmentPoll {
+  id        Int      @id @default(autoincrement())
+  segmentId Int
+  userId    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  segment Segment @relation(fields: [segmentId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+}
+
+model Genere {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Tag {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  StoryTag   StoryTag[]
+  SegmentTag SegmentTag[]
+}
+
+model StoryTag {
+  id        Int      @id @default(autoincrement())
+  storyId   Int
+  tagId     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  story Story @relation(fields: [storyId], references: [id])
+  tag   Tag   @relation(fields: [tagId], references: [id])
+}
+
+model SegmentTag {
+  id        Int      @id @default(autoincrement())
+  segmentId Int
+  tagId     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  segment Segment @relation(fields: [segmentId], references: [id])
+  tag     Tag     @relation(fields: [tagId], references: [id])
+}
+
+model Image {
+  id        Int      @id @default(autoincrement())
+  filename  String?
+  storageId String
+  filePath  String
+  ownerId   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id])
+}
